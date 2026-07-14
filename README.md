@@ -1,6 +1,6 @@
-# Cerber-Ramsomware-kidnapped-their-PC
+# Cerber Ramsomware kidnapped their PC
 
-Una de las cosas que más me gustan hacer como parte de mi trabajo es investigar y hacer cuentas. No me gustan las matemáticas, pero mi cabeza se pone a echar números cuando hay algo que me interesa o cuando se me pone un porblema por delante. Soy de ese tipo de personas que le das un poco de hilo y empieza a tirar y tirar hasta que llegas a donde quieres llegar. Por eso quizás me atrae la idea de analizar datos o logs y tratar de descubrir qué es lo que ha hecho el malo y cómo (o cómo el malo se ha cargado a alguien).
+<div align="justify">Una de las cosas que más me gustan hacer como parte de mi trabajo es investigar y hacer cuentas. No me gustan las matemáticas, pero mi cabeza se pone a echar números cuando hay algo que me interesa o cuando se me pone un porblema por delante. Soy de ese tipo de personas que le das un poco de hilo y empieza a tirar y tirar hasta que llegas a donde quieres llegar. Por eso quizás me atrae la idea de analizar datos o logs y tratar de descubrir qué es lo que ha hecho el malo y cómo (o cómo el malo se ha cargado a alguien).
 
 Es por este motivo que BOTSv1 me ha gustado mucho. Sobre todo este segundo escenario, donde un trabajador se ha encontrado un USB en el parking del curro y ha tenido la genial idea de enchufarlo a su ordenador corporativo y ver lo que hay dentro. Justo lo que hay que hacer en estos casos.
 
@@ -99,7 +99,7 @@ index=botsv1 sourcetype="xmlwineventlog:microsoft-windows-sysmon/operational" Ev
 
 Esta query ayuda sobre todo a extraer la info del campo Parent Command Line y mostrarla por pantalla. Al ser un campo con muchos caracteres al haber corrido el script, pues nos ayuda a filtrarlo sobre el resto para poder analizar mejor lo que ha hecho.
 
-Sea como fuere, tú respuesta es _4490_.
+Sea como fuere, tu respuesta es _4490_.
 
 ***
 
@@ -155,7 +155,22 @@ _257_
 
 ## Q8: The VBscript found in question 204 launches 121214.tmp. What is the ParentProcessId of this initial launch?
 
+En Q4 ya vimos con Sysmon un script que se dedicaba a hacer sus cosas entre las cuales estaba la creación de procesos. Aquí es lo típico, se corre el script, se hacen cosas con el cmd y el ordenador se convierte en el juguete del malo. Así que nosotros tenemos que buscar justo eso, el momento en el que se abre el cmd y ver qué proceso se dio antes.
 
+La query de la Q4 nos sirve de base. Con unas ligeras modificaciones podemos obtener el resultado que deseamos.
+
+_Query:_
+```
+index=botsv1 sourcetype="xmlwineventlog:microsoft-windows-sysmon/operational" host="we8105desk" EventCode="1" 121214.tmp
+| table _time ParentCommandLine ParentProcessId CommandLine ProcessId
+| sort _time
+```
+
+Por norma general, ordenar por tiempo es muy recomendable. Más que nada por tener clara la secuencia. Yo diría que aquí es prácticamente obligatorio para entender el orden en el que pasaron las cosas para no llegar a error.
+
+<img width="1897" height="562" alt="image" src="https://github.com/user-attachments/assets/4df0d7b3-1b16-464a-bd03-a13a690e3b89" />
+
+De esta forma, el orden queda muy claro: en el segundo evento es donde se corre el script susodicho y se corre el proceso que luego será el padre del archivo .tmp. La respuesta por tanto es _3968_.
 
 ***
 
@@ -209,3 +224,5 @@ index=botsv1 sourcetype="suricata" src_ip="192.168.250.100" date_mday="24" mhtr.
 <img width="1644" height="470" alt="image" src="https://github.com/user-attachments/assets/c6c08f45-5931-445a-8ebf-e3ce6f2ab526" />
 
 ¿Un archivo .jpg que aparece como un archivo de texto/html? Mh... Raruro. 
+
+</div>
